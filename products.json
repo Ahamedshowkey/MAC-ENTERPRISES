@@ -77,6 +77,17 @@
     "stockStatus": "in"
   },
   {
+    "id": "6b1038046f097fc4c3f7c177",
+    "name": "B00k",
+    "price": 250,
+    "image": "",
+    "sku": "",
+    "brand": "",
+    "unit": "pcs",
+    "category": "Safety",
+    "stockStatus": "out"
+  },
+  {
     "id": "6ad0e52c3dcc0b26d2e56d0c",
     "name": "Ball Valve 1\"",
     "price": 1200,
