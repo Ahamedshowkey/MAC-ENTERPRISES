@@ -1782,6 +1782,17 @@
     "stockStatus": "in"
   },
   {
+    "id": "6b23dfdec9a788af6edb820c",
+    "name": "cc",
+    "price": 300,
+    "image": "",
+    "sku": "CC2",
+    "brand": "vv",
+    "unit": "pcs",
+    "category": "Adhesives",
+    "stockStatus": "in"
+  },
+  {
     "id": "6ae079db9a679154c75779b4",
     "name": "tinner",
     "price": 500,
