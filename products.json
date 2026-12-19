@@ -1,1 +1,13 @@
-[]
+[
+  {
+    "id": "6b2609167f9f94a4ab33fe88",
+    "name": "test",
+    "price": 500,
+    "image": "",
+    "sku": "TET2",
+    "brand": "",
+    "unit": "pcs",
+    "category": "test",
+    "stockStatus": "in"
+  }
+]
