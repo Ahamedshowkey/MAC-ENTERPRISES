@@ -2143,5 +2143,16 @@
     "unit": "sheet",
     "category": "Roofing",
     "stockStatus": "in"
+  },
+  {
+    "id": "6b2e7fc6dc89730bfdc36d1d",
+    "name": "test",
+    "price": 600,
+    "image": "",
+    "sku": "",
+    "brand": "",
+    "unit": "pcs",
+    "category": "Box Bar",
+    "stockStatus": "out"
   }
 ]
