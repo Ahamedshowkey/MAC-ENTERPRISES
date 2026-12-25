@@ -2145,6 +2145,17 @@
     "stockStatus": "in"
   },
   {
+    "id": "6b2e95d86f69d6d1feb34066",
+    "name": "qq1",
+    "price": 2300,
+    "image": "",
+    "sku": "qqq",
+    "brand": "",
+    "unit": "pcs",
+    "category": "Cement",
+    "stockStatus": "out"
+  },
+  {
     "id": "6b2e7fc6dc89730bfdc36d1d",
     "name": "test",
     "price": 600,
