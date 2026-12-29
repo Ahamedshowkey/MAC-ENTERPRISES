@@ -2156,6 +2156,17 @@
     "stockStatus": "out"
   },
   {
+    "id": "6b335612d6c8f7830ab4b8d8",
+    "name": "servo oil",
+    "price": 2400,
+    "image": "",
+    "sku": "oil",
+    "brand": "",
+    "unit": "pcs",
+    "category": "engine oil",
+    "stockStatus": "out"
+  },
+  {
     "id": "6b2e7fc6dc89730bfdc36d1d",
     "name": "test",
     "price": 600,
