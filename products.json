@@ -1309,17 +1309,6 @@
     "stockStatus": "in"
   },
   {
-    "id": "6b294be961a7b69677cd9583",
-    "name": "Metal 3/4\" (1 Cube)",
-    "price": 25000,
-    "image": "/uploads/product-images/manual/metal-3-4-1-cube-1798388481347.jpg",
-    "sku": "SAN-METAL341CUBE-119",
-    "brand": "",
-    "unit": "pcs",
-    "category": "Sand & Aggregate",
-    "stockStatus": "in"
-  },
-  {
     "id": "6b294be861a7b69677cd9423",
     "name": "Nails 1\" (1kg)",
     "price": 320,
