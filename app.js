@@ -146,7 +146,6 @@ const loadJSON = async (file, fallback = []) => {
 
 const _3dIconCache = new Map();
 
-// Detect which 3D object to render
 const detectHardwareType = (product) => {
   const nameText = (product && product.name) || '';
   const catText  = (product && product.category) || '';
@@ -167,8 +166,6 @@ const detectHardwareType = (product) => {
   if (/saw|blade/.test(text))                  return 'saw';
   return 'nut';
 };
-
-// ========== HARDWARE OBJECT BUILDERS ==========
 
 const buildNut = (pMat, dMat) => {
   const g = new THREE.Group();
@@ -354,7 +351,6 @@ const buildSaw = (pMat, dMat) => {
   return g;
 };
 
-// Factory
 const buildHardwareObject = (type, pMat, aMat, dMat) => {
   switch (type) {
     case 'nut':         return buildNut(pMat, dMat);
@@ -373,14 +369,11 @@ const buildHardwareObject = (type, pMat, aMat, dMat) => {
   }
 };
 
-// Dispose geometry only (materials are shared — don't dispose them)
 const disposeGroup = (obj) => {
   obj.traverse((child) => {
     if (child.geometry) child.geometry.dispose();
   });
 };
-
-// ========== PRE-RENDER — ONE shared renderer for ALL types ==========
 
 const preRender3DIcons = () => {
   if (typeof THREE === 'undefined') {
@@ -474,7 +467,6 @@ const preRender3DIcons = () => {
   }
 };
 
-// Cache-only lookup — NEVER creates new contexts
 const getHardwareIcon = (type) => _3dIconCache.get(type) || null;
 
 
@@ -508,7 +500,6 @@ const svgFallbackImage = (name, categoryName) => {
   return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
 };
 
-// Real photo → 3D cache → SVG fallback
 const productImageUrl = (p) => {
   try {
     if (p && p.image && String(p.image).trim().length > 20) {
@@ -620,7 +611,6 @@ const init = async () => {
 
   initTheme();
 
-  // Pre-render all 3D icons with ONE shared renderer
   preRender3DIcons();
 
   const [loadedProducts, loadedCategories, loadedShop] = await Promise.all([
@@ -636,30 +626,58 @@ const init = async () => {
   currencySymbol = shopInfo.currencySymbol || 'Rs.';
 
   console.log('[MAC] Products:', products.length);
-  console.log('[MAC] Categories:', categories.length);
+  console.log('[MAC] Categories from JSON:', categories.length);
 
-  if (categories.length === 0 && products.length > 0) {
-    const map = new Map();
-    products.forEach((p) => {
-      const cat = (p.category || '').trim();
-      if (!cat) return;
-      const existing = map.get(cat);
-      if (existing) existing.count += 1;
-      else map.set(cat, { name: cat, image: '', count: 1 });
-    });
-    categories = Array.from(map.values()).sort((a, b) => b.count - a.count);
-  }
+  // ========================================================================
+  // ✅ FIX: ALWAYS derive categories from products.json
+  //    categories.json is now optional metadata only (image, description).
+  //    Never lose categories again — products.json is the source of truth.
+  // ========================================================================
 
   const productCountByCat = {};
   products.forEach((p) => {
-    const c = p.category || '';
+    const c = (p.category || '').trim();
     if (!c) return;
     productCountByCat[c] = (productCountByCat[c] || 0) + 1;
   });
-  categories = categories.map((c) => ({
-    ...c,
-    count: productCountByCat[c.name] || c.count || 0
-  }));
+
+  // Preserve metadata (image, description) from categories.json if present
+  const categoryMeta = new Map();
+  (categories || []).forEach((c) => {
+    if (c && c.name) categoryMeta.set(c.name, c);
+  });
+
+  const seenNames = new Set();
+  const finalCategories = [];
+
+  // 1) All categories that have at least one product
+  Object.keys(productCountByCat).forEach((name) => {
+    seenNames.add(name);
+    const meta = categoryMeta.get(name) || {};
+    finalCategories.push({
+      ...meta,
+      name,
+      count: productCountByCat[name]
+    });
+  });
+
+  // 2) Extra categories from categories.json with 0 products (optional)
+  (categories || []).forEach((c) => {
+    if (c && c.name && !seenNames.has(c.name)) {
+      finalCategories.push({ ...c, count: 0 });
+    }
+  });
+
+  // Sort: product categories first (count desc), then empty categories
+  finalCategories.sort((a, b) => {
+    if (a.count > 0 && b.count === 0) return -1;
+    if (a.count === 0 && b.count > 0) return 1;
+    return b.count - a.count;
+  });
+
+  categories = finalCategories;
+
+  console.log('[MAC] Final categories:', categories.length);
 
   populateBrand();
   populateHero();
