@@ -120,8 +120,27 @@
     viewer.dataset.model=slide;
     viewer.dispatchEvent(new Event('modelchange'));
   }
-  id('previous-slide').onclick=()=>showSlide(slide-1);
-  id('next-slide').onclick=()=>showSlide(slide+1);
+  // Auto slide every 5 seconds. Waits while the visitor is using the viewer,
+  // when the tab or hero is out of view, and for reduced-motion users.
+  const stage=viewer.closest('.hero');
+  const calm=window.matchMedia('(prefers-reduced-motion: reduce)');
+  let timer, holding=false;
+  function autoplay(){
+    clearInterval(timer);
+    timer=setInterval(()=>{
+      const box=stage.getBoundingClientRect();
+      if(holding || calm.matches || document.hidden || id('home').hidden || box.bottom<120) return;
+      showSlide(slide+1);
+    },5000);
+  }
+  const hold=on=>{holding=on; if(!on) autoplay()};
+  viewer.addEventListener('pointerdown',()=>hold(true));
+  for(const type of ['pointerup','pointercancel']) window.addEventListener(type,()=>{if(holding)hold(false)});
+  viewer.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hold(true)});
+  viewer.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hold(false)});
+  id('previous-slide').onclick=()=>{showSlide(slide-1);autoplay()};
+  id('next-slide').onclick=()=>{showSlide(slide+1);autoplay()};
+  autoplay();
 
   function menu(open){
     id('departments').hidden=!open;
@@ -228,6 +247,14 @@
     window.addEventListener('hashchange',displaySection);
     id('back-top').onclick=()=>window.scrollTo(0,0);
     const dialog=id('modal');
+    // Phone or browser Back closes the open product instead of leaving the page.
+    new MutationObserver(()=>{
+      if(!dialog.hidden && !history.state?.product) history.pushState({product:true},'');
+      else if(dialog.hidden && history.state?.product) history.back();
+    }).observe(dialog,{attributes:true,attributeFilter:['hidden']});
+    window.addEventListener('popstate',()=>{
+      if(!dialog.hidden && !history.state?.product) id('modal-close').click();
+    });
     let origin;
     new MutationObserver(()=>{
       if(dialog.hidden){
